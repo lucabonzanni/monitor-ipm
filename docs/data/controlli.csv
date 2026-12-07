@@ -331,6 +331,24 @@ data_rif,file,gruppo,controllo,esito,dettaglio
 2026-09-30,Analisi_Servizi_minorili_30.09.2026G.pdf,delitti,delitti: tabella con righe,OK,
 2026-09-30,Analisi_Servizi_minorili_30.09.2026G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
 2026-09-30,Analisi_Servizi_minorili_30.09.2026G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab IPM: somma presenti = Totale,OK,568 vs 568
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab IPM: somma ingressi = Totale,OK,1533 vs 1533
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (per IPM),OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (Totale),OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab età: somma fasce = totale riga,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab età: somma righe = Totale,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,presenti per età = presenti per IPM (per istituto),OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,presenti per età = presenti per IPM (totale),OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,IPM con presenti ma senza riga nella tab età,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab nazionalità/sesso: Totale = presenti,OK,568 vs 568
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab nazionalità/sesso: coerenza m+f e it+st,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab nazionalità/sesso: somma fasce = Totale,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,presenti,tab nazionalità/sesso per fascia = tab età per fascia,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,trasf_adulti,"uscite: riga 'A strutture per adulti' coerente (m+f, it+st)",OK,"[82, 4, 86, 75, 1, 76, 157, 5, 162]"
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,ingressi_naz,"ingressi per nazionalità: coerenza m+f, it+st e totale = ingressi esclusi i trasferimenti",OK,"[577, 28, 605, 384, 34, 418, 961, 62, 1023]"
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,delitti,delitti: tabella con righe,OK,
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
+2026-11-30,Analisi_Servizi_minorili_30.11.2026_G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,
 2025-06-30,Analisi_Servizi_minorili_30_giugno_2025_dati_convalidati_G.pdf,presenti,tab IPM: somma presenti = Totale,OK,559 vs 559
 2025-06-30,Analisi_Servizi_minorili_30_giugno_2025_dati_convalidati_G.pdf,presenti,tab IPM: somma ingressi = Totale,OK,827 vs 827
 2025-06-30,Analisi_Servizi_minorili_30_giugno_2025_dati_convalidati_G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (per IPM),OK,
@@ -596,3 +614,21 @@ data_rif,file,gruppo,controllo,esito,dettaglio
 2024-01-31,Analisi_Servizi_minorili_al_31.01.2024_G.pdf,delitti,delitti: tabella con righe,OK,
 2024-01-31,Analisi_Servizi_minorili_al_31.01.2024_G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
 2024-01-31,Analisi_Servizi_minorili_al_31.01.2024_G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab IPM: somma presenti = Totale,OK,569 vs 569
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab IPM: somma ingressi = Totale,OK,1464 vs 1464
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (per IPM),OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (Totale),OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab età: somma fasce = totale riga,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab età: somma righe = Totale,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,presenti per età = presenti per IPM (per istituto),OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,presenti per età = presenti per IPM (totale),OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,IPM con presenti ma senza riga nella tab età,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab nazionalità/sesso: Totale = presenti,OK,569 vs 569
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab nazionalità/sesso: coerenza m+f e it+st,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab nazionalità/sesso: somma fasce = Totale,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,presenti,tab nazionalità/sesso per fascia = tab età per fascia,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,trasf_adulti,"uscite: riga 'A strutture per adulti' coerente (m+f, it+st)",OK,"[77, 4, 81, 73, 1, 74, 150, 5, 155]"
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,ingressi_naz,"ingressi per nazionalità: coerenza m+f, it+st e totale = ingressi esclusi i trasferimenti",OK,"[553, 28, 581, 360, 34, 394, 913, 62, 975]"
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: tabella con righe,OK,
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
+2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,

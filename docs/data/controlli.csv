@@ -632,3 +632,21 @@ data_rif,file,gruppo,controllo,esito,dettaglio
 2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: tabella con righe,OK,
 2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
 2026-11-15,Analisi_servizi_minorili_15112026_G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab IPM: somma presenti = Totale,OK,561 vs 561
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab IPM: somma ingressi = Totale,OK,1595 vs 1595
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (per IPM),OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab IPM: esclusi + trasferimenti = totale (Totale),OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab età: somma fasce = totale riga,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab età: somma righe = Totale,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,presenti per età = presenti per IPM (per istituto),OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,presenti per età = presenti per IPM (totale),OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,IPM con presenti ma senza riga nella tab età,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab nazionalità/sesso: Totale = presenti,OK,561 vs 561
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab nazionalità/sesso: coerenza m+f e it+st,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab nazionalità/sesso: somma fasce = Totale,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,presenti,tab nazionalità/sesso per fascia = tab età per fascia,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,trasf_adulti,"uscite: riga 'A strutture per adulti' coerente (m+f, it+st)",OK,"[85, 4, 89, 76, 1, 77, 161, 5, 166]"
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,ingressi_naz,"ingressi per nazionalità: coerenza m+f, it+st e totale = ingressi esclusi i trasferimenti",OK,"[603, 28, 631, 396, 37, 433, 999, 65, 1064]"
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,delitti,delitti: tabella con righe,OK,
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,delitti,delitti: somma categorie = Totale DELITTI,OK,[]
+2026-12-15,Analisi_servizi_minorili_15122026G.pdf,delitti,delitti: coerenza m+f e it+st (tutte le righe),OK,

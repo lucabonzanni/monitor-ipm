@@ -366,8 +366,9 @@
     load("serie_nazionale.csv"), load("presenze_ipm.csv"), load("delitti_selezionati.csv"), load("documenti.csv"),
     load("capienze.csv").catch(function () { return []; }),
     load("serie_storica.csv").catch(function () { return []; }),
-    load("trasferimenti_adulti.csv").catch(function () { return []; })
-  ]).then(function (res) { start(res[0], res[1], res[2], res[3], res[4], res[5], res[6], res[7]); })
+    load("trasferimenti_adulti.csv").catch(function () { return []; }),
+    load("ipm_eta.csv").catch(function () { return []; })
+  ]).then(function (res) { start(res[0], res[1], res[2], res[3], res[4], res[5], res[6], res[7], res[8]); })
     .catch(function (e) {
       var s = $("#stamp"); s.textContent = "";
       var d = document.createElement("div"); d.className = "err";
@@ -375,7 +376,7 @@
       s.appendChild(d);
     });
 
-  function start(stato, serieRaw, ipmRaw, delRaw, docs, capRaw, storRaw, trasfRaw) {
+  function start(stato, serieRaw, ipmRaw, delRaw, docs, capRaw, storRaw, trasfRaw, etaRaw) {
     var serie = sortBy(serieRaw, "data_rif").map(function (r) {
       var o = { d: r.data_rif, anno: +r.anno, t: ts(r.data_rif) };
       ["presenti", "ingressi_totale", "ingressi_esclusi_trasf", "trasferimenti", "presenza_media_giornaliera",
@@ -508,6 +509,17 @@
 
     /* 1. presenze: serie storica (media annua) + situazione attuale, oppure solo i dati quindicinali del 2026 */
     /* frase dinamica in coda al testo introduttivo: confronto tra la media da inizio anno e l’ultimo anno concluso */
+    /* testo introduttivo di "Istituti": Ipm attivi = quelli elencati nella tabella per età dell'ultimo report (esclude le sedi sospese) */
+    var lIst = $("#lead-ist");
+    if (lIst) {
+      var dEta = etaRaw.reduce(function (m, r) { return r.data_rif > m ? r.data_rif : m; }, ""), nAtt = {};
+      etaRaw.forEach(function (r) { if (r.data_rif === dEta) nAtt[r.ipm] = 1; });
+      var nIpm = Object.keys(nAtt).length;
+      if (nIpm > 0) {
+        var pm = dEta.split("-"), mese = MESI_LUNGHI[+pm[1] - 1];
+        lIst.textContent = (/^a/.test(mese) ? "Ad " : "A ") + mese + " " + pm[0] + " gli Ipm attivi sono " + nIpm;
+      }
+    }
     var l26 = $("#lead-2026");
     if (l26 && haSS && ultimo.anno > ssA1 && ultimo.presenza_media_giornaliera !== null) {
       var mUlt = ss[ss.length - 1].mt, mCur = ultimo.presenza_media_giornaliera;

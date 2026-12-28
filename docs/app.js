@@ -412,12 +412,33 @@
     var probs = (stato.documenti_con_problemi || []);
     var al = $("#alert");
     var msg = [];
-    if (probs.length) msg.push(probs.length + " documento/i non incluso/i perché i controlli di coerenza non sono passati: " + probs.join("; ") + ".");
+    if (probs.length) msg.push("Segnalazioni sull'ultimo aggiornamento: " + probs.map(function (p) { return p.file + " (" + p.motivo + ")"; }).join("; ") + ".");
     if (stato.nota_sito) msg.push(stato.nota_sito);
     if (haSS && ultimo.anno - ssA1 > 1) {
       msg.push("La serie storica annuale è aggiornata al " + ssA1 + ": i dati definitivi degli anni successivi non sono ancora stati pubblicati dal ministero.");
     }
     if (msg.length) { al.textContent = msg.join(" "); al.hidden = false; }
+
+    /* sezioni di singoli documenti non pubblicate (il documento resta, quella tabella no) e rettifiche del ministero */
+    var avv = stato.avvisi || [], rett = stato.rettifiche || [];
+    var NOMI_SEZ = { ingressi_naz: "ingressi per nazionalità", trasf_adulti: "trasferimenti verso strutture per adulti", media_naz: "presenza media per nazionalità", delitti: "reati" };
+    var elA = $("#m-avvisi");
+    if (elA && avv.length) {
+      elA.textContent = "";
+      var b = document.createElement("strong"); b.textContent = "Sezioni non pubblicate. ";
+      elA.appendChild(b);
+      elA.appendChild(document.createTextNode("In questi documenti una tabella non supera i controlli di coerenza (i numeri del ministero non quadrano tra tabelle diverse) e non è usata; le altre sezioni dello stesso documento sono incluse: " +
+        avv.map(function (x) { return (NOMI_SEZ[x.sezione] || x.sezione) + ", " + fmtData(x.data_rif); }).join("; ") + "."));
+      elA.hidden = false;
+    }
+    var elR = $("#m-rettifiche");
+    if (elR && rett.length) {
+      elR.textContent = "";
+      var b2 = document.createElement("strong"); b2.textContent = "Rettifiche del ministero. ";
+      elR.appendChild(b2);
+      elR.appendChild(document.createTextNode("Quando il ministero sostituisce un file già pubblicato con una versione corretta, i dati vengono ricalcolati sulla versione nuova. Ultima rettifica rilevata: " + fmtData(rett[rett.length - 1].rilevata_il) + "."));
+      elR.hidden = false;
+    }
 
     /* variazioni: aggiornamento precedente e stesso periodo dell'anno prima */
     function sg(v, f) { return (v > 0 ? "+" : v < 0 ? "−" : "") + (f ? f(Math.abs(v)) : NF.format(Math.abs(v))); }

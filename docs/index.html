@@ -22,7 +22,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <nav class="topnav" aria-label="Sezioni della pagina">
@@ -192,7 +192,7 @@
       <summary>Metodologia, note e avvertenze</summary>
       <ul>
         <li><strong>Fonte.</strong> Ministero della Giustizia, Dipartimento per la Giustizia minorile e di Comunità, report periodico <a href="https://www.giustizia.it/giustizia/it/mg_1_14.page">“Minorenni e giovani adulti in carico ai Servizi minorili”</a>. I documenti sono pubblicati circa due volte al mese, con un ritardo attorno alle tre settimane rispetto alla data di riferimento: questa pagina non è in tempo reale.</li>
-        <li><strong>Aggiornamento.</strong> Uno script – sviluppato attraverso Claude Sonnet 5.5 – controlla il sito del ministero della Giustizia ogni giorno, scarica gli eventuali nuovi file .pdf, li legge e ricalcola i grafici. Ogni documento supera una serie di controlli di coerenza (somme per istituto, totali tra tabelle diverse); se un controllo fallisce il documento viene escluso e segnalato in alto.</li>
+        <li><strong>Aggiornamento.</strong> Uno script – sviluppato attraverso Claude Sonnet 5.5 – controlla il sito del ministero della Giustizia ogni giorno, scarica gli eventuali nuovi file .pdf, li legge e ricalcola i grafici. Ogni documento supera una serie di controlli di coerenza (somme per istituto, totali tra tabelle diverse); se un controllo fallisce il documento (o, quando il problema riguarda una sola tabella, quella sezione) viene escluso e segnalato. Una volta alla settimana lo script riscarica anche i file già acquisiti, per accorgersi di eventuali rettifiche del ministero.</li>
         <li><strong>Serie storica.</strong> I dati annuali 1991-2025 (ingressi e presenza media giornaliera, per nazionalità) provengono dal report annuale del ministero della Giustizia, Dipartimento per la Giustizia minorile e di Comunità, “Analisi dei flussi di utenza dei Servizi della Giustizia minorile” (anno 2025, pubblicato il 2 ottobre 2026), e non dai report periodici. Gli ingressi della serie storica escludono i trasferimenti tra Ipm. La presenza media giornaliera è la media dei detenuti presenti in ciascun giorno dell’anno, mentre i “presenti” del report sono una fotografia a una data precisa: sono due misure diverse. Il punto rosso del grafico sulla serie storica è la presenza media giornaliera da inizio anno (tabella sugli ingressi e le presenze per istituto, riga Totale) dell’ultimo report disponibile: si aggiorna a ogni documento e diventa definitivo a fine anno.</li>
         <li><strong>Aggiornamento delle serie annuali.</strong> Quando il ministero pubblica il bollettino del 31 dicembre con i dati convalidati, lo script aggiunge da solo l’anno concluso alle serie su ingressi, presenza media per nazionalità e trasferimenti verso strutture per adulti, dopo averne controllato la coerenza. Fino ad allora l’anno in corso resta un dato parziale. Gli anni fino al 2025 non vengono toccati.</li>
         <li><strong>Trasferimenti verso strutture per adulti.</strong> Sono i detenuti maggiorenni che lasciano un Ipm per un istituto per adulti. La serie 2011-2025 è annuale; per l’anno in corso il dato è la riga “A strutture per adulti” della tabella sulle uscite dagli Ipm dei report periodici, cumulata da inizio anno.</li>
@@ -202,7 +202,9 @@
         <li><strong>Reati.</strong> Le tabelle contano i reati per cui avviene l’ingresso, non le persone. Le righe sotto una certa soglia possono non essere riportate nel file .pdf: in quel caso il grafico mostra “non riportato”, non zero.</li>
         <li><strong>Istituti che cambiano.</strong> L’elenco non è stabile: ad esempio dal 28 dicembre 2025 è attivo Lecce, mentre dal 23 febbraio 2026 l’attività di Treviso è sospesa ed è attivato Rovigo. Gli istituti non più attivi restano nei grafici storici.</li>
         <li><strong>Ingressi e trasferimenti.</strong> Sia nei grafici annuali sia nel riquadro in alto gli ingressi escludono i trasferimenti tra istituti; nel riquadro tra parentesi è indicato anche il totale che li comprende. Il ministero distingue le due voci dai documenti del 31 dicembre 2024: i confronti con l’anno precedente sono quindi possibili da allora.</li>
-        <li><strong>Errori della fonte.</strong> I file .pdf contengono a volte refusi (titoli di tabella non aggiornati, numerazioni sbagliate). Quando i numeri non tornano, il documento non viene incluso.</li>
+        <li><strong>Errori della fonte.</strong> I file .pdf contengono a volte refusi (titoli di tabella non aggiornati, numerazioni sbagliate). Quando i numeri non tornano, il documento (o la sola sezione interessata) non viene incluso.</li>
+        <li id="m-avvisi" hidden></li>
+        <li id="m-rettifiche" hidden></li>
         <li><strong>Perimetro.</strong> Solo istituti penali per minorenni. Centri di prima accoglienza, comunità e misure di comunità non sono inclusi.</li>
       </ul>
     </details>
@@ -213,6 +215,6 @@
   </footer>
 </div>
 <script src="vendor/chart.umd.js"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

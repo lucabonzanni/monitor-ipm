@@ -27,7 +27,8 @@ HEADERS = {"User-Agent": "monitor-ipm/1.0 (progetto di data journalism; lettura 
 PAUSA = 1.5  # secondi tra una richiesta e l'altra: non vogliamo pesare sul sito
 MESI = {m: i + 1 for i, m in enumerate(
     "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split())}
-FONTI_COLS = ["content_id", "titolo", "data_titolo", "url_scheda", "url_pdf", "file", "md5", "scaricato_il"]
+FONTI_COLS = ["content_id", "titolo", "data_titolo", "url_scheda", "url_pdf", "file", "md5", "scaricato_il", "rettificato_il"]
+CARTELLA_VERSIONI = "_versioni_precedenti"  # dentro la cartella dei pdf: il parser legge solo i pdf della cartella principale
 
 
 class ScraperError(Exception):
@@ -190,3 +191,58 @@ def aggiorna_archivio(pdf_dir, registro_path, pagine_max=3, backfill=False, log=
     if registro:
         scrivi_registro(registro_path, registro)
     return scaricati
+
+
+def verifica_pdf_noti(pdf_dir, registro_path, log=print, session=None):
+    """Riscarica i PDF già noti e controlla se il ministero li ha sostituiti con una versione diversa (rettifica).
+
+    Il controllo quotidiano salta le schede già registrate: se il ministero cambia il contenuto di un PDF lasciando
+    la stessa scheda, non ce ne accorgeremmo. Questa funzione (da lanciare ogni tanto, es. una volta a settimana)
+    confronta l'impronta (md5) del file online con quella registrata. Se è diversa:
+      - la versione precedente viene conservata in <pdf_dir>/_versioni_precedenti/ (il parser non la legge);
+      - la nuova prende il suo posto e il registro viene aggiornato (md5 e data della rettifica).
+    Restituisce (rettificati, non_verificati): liste di nomi di file / content_id."""
+    pdf_dir = Path(pdf_dir)
+    s = session or requests.Session()
+    s.headers.update(HEADERS)
+    registro = leggi_registro(registro_path)
+    rettificati, non_verificati, verificati = [], [], 0
+    for r in registro:
+        if not r.get("url_pdf") or not r.get("md5"):
+            continue
+        time.sleep(PAUSA)
+        try:
+            resp = _get(s, r["url_pdf"])
+        except ScraperError as e:
+            log(f"verifica non riuscita per {r['content_id']}: {e}")
+            non_verificati.append(r["content_id"])
+            continue
+        if not resp.content.startswith(b"%PDF"):
+            log(f"verifica: {r['url_pdf']} non è un PDF, salto")
+            non_verificati.append(r["content_id"])
+            continue
+        verificati += 1
+        nuovo_md5 = hashlib.md5(resp.content).hexdigest()
+        if nuovo_md5 == r["md5"]:
+            continue
+        nome = r.get("file") or ""
+        vecchio = pdf_dir / nome if nome else None
+        if vecchio is not None and vecchio.exists():
+            cartella = pdf_dir / CARTELLA_VERSIONI
+            cartella.mkdir(exist_ok=True)
+            dest_vecchio = cartella / f"{vecchio.stem}__{r['md5'][:8]}{vecchio.suffix}"
+            vecchio.replace(dest_vecchio)
+        else:  # il file del registro non c'è (era un doppione con altro nome): la nuova versione prende un nome suo
+            nome = re.sub(r"[^A-Za-z0-9._-]", "_", Path(unquote(urlparse(r["url_pdf"]).path)).name) or f"{r['content_id']}.pdf"
+            if (pdf_dir / nome).exists():
+                nome = f"{r['content_id']}_{nome}"
+        (pdf_dir / nome).write_bytes(resp.content)
+        log(f"RETTIFICA: {nome} è cambiato sul sito del ministero (md5 {r['md5'][:8]} -> {nuovo_md5[:8]})")
+        r["md5"], r["file"], r["rettificato_il"] = nuovo_md5, nome, time.strftime("%Y-%m-%d", time.gmtime())
+        rettificati.append(nome)
+    if verificati == 0 and non_verificati:
+        raise ScraperError("verifica dei PDF già acquisiti impossibile: nessun documento raggiungibile")
+    if rettificati:
+        scrivi_registro(registro_path, registro)
+    log(f"verifica PDF noti: {verificati} controllati, {len(rettificati)} rettificati, {len(non_verificati)} non verificabili")
+    return rettificati, non_verificati

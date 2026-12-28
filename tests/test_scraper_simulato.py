@@ -37,6 +37,7 @@ SCHEDE = {
 
 class H(BaseHTTPRequestHandler):
     modalita = "ok"
+    coda = b""  # se non vuota, i PDF serviti cambiano contenuto (simula una rettifica del ministero)
 
     def log_message(self, *a):
         pass
@@ -58,7 +59,7 @@ class H(BaseHTTPRequestHandler):
             data = PDF_NUOVO.read_bytes()
         else:
             self.send_response(404); self.end_headers(); return
-        self.send_response(200); self.send_header("Content-Type", "application/pdf"); self.end_headers(); self.wfile.write(data)
+        self.send_response(200); self.send_header("Content-Type", "application/pdf"); self.end_headers(); self.wfile.write(data + H.coda)
 
 
 def main():
@@ -89,6 +90,37 @@ def main():
     log.clear()
     nuovi = S.aggiorna_archivio(pdf_dir, reg, pagine_max=3, log=log.append)
     assert nuovi == [], nuovi
+
+    # 2b) verifica dei PDF già noti: nulla è cambiato -> nessuna rettifica
+    log.clear()
+    rett, nonv = S.verifica_pdf_noti(pdf_dir, reg, log=log.append)
+    assert rett == [] and nonv == [], (rett, nonv)
+
+    # 2c) il ministero sostituisce i PDF con una versione diversa (stessa scheda): la rettifica va intercettata
+    prima = {r["content_id"]: r["md5"] for r in S.leggi_registro(reg)}
+    H.coda = b"\n% rettifica\n"
+    log.clear()
+    rett, nonv = S.verifica_pdf_noti(pdf_dir, reg, log=log.append)
+    assert len(rett) == 2 and nonv == [], (rett, nonv)
+    dopo = {r["content_id"]: r for r in S.leggi_registro(reg)}
+    assert all(dopo[c]["md5"] != prima[c] and dopo[c]["rettificato_il"] for c in prima), dopo
+    vecchie = list((pdf_dir / S.CARTELLA_VERSIONI).glob("*.pdf"))
+    assert len(vecchie) == 1, vecchie  # la versione precedente di SST900002 è conservata (SST900001 non aveva un file proprio)
+    assert (pdf_dir / "Analisi_Servizi_minorili_30.09.2026G.pdf").read_bytes().endswith(H.coda)
+    assert any("RETTIFICA" in l for l in log), log
+    # lanciata di nuovo: ormai è allineata, nessuna nuova rettifica
+    rett, _ = S.verifica_pdf_noti(pdf_dir, reg, log=log.append)
+    assert rett == [], rett
+    H.coda = b""
+
+    # 2d) con il sito che non risponde la verifica fallisce in modo esplicito
+    H.modalita = "bloccato"
+    try:
+        S.verifica_pdf_noti(pdf_dir, reg, log=log.append)
+        raise SystemExit("ERRORE: doveva fallire")
+    except S.ScraperError as e:
+        assert "nessun documento raggiungibile" in str(e), e
+    H.modalita = "ok"
 
     # 3) sito che blocca: errore esplicito
     H.modalita = "bloccato"

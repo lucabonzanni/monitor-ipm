@@ -229,6 +229,94 @@ class TestAggiornamentoSerieAnnuale(unittest.TestCase):
             self.assertEqual(str(r["trasferimenti_adulti"]), base_t[r["anno"]]["trasferimenti_adulti"])
 
 
+class TestContinuitaSerieAnnuale(unittest.TestCase):
+    def test_non_si_aggiunge_un_anno_se_manca_il_precedente(self):
+        validi = {"2027-12-31": doc_finto("2027-12-31", "Analisi_31.12.2027_convalidati.pdf")}
+        s, t, p = SA.righe_da_documenti(validi, anni_presenti=[2024, 2025])  # manca il 2026
+        self.assertEqual((s, t), ([], []))
+        self.assertEqual(len(p), 1)
+        self.assertIn("manca l'anno 2026", p[0]["motivo"])
+
+    def test_se_il_precedente_c_e_si_aggiunge(self):
+        validi = {"2027-12-31": doc_finto("2027-12-31", "Analisi_31.12.2027_convalidati.pdf")}
+        s, t, p = SA.righe_da_documenti(validi, anni_presenti=[2025, 2026])
+        self.assertEqual((len(s), len(t), p), (1, 1, []))
+
+    def test_due_anni_nella_stessa_tornata_in_ordine(self):
+        validi = {"2026-12-31": doc_finto("2026-12-31", "Analisi_31.12.2026_convalidati.pdf"),
+                  "2027-12-31": doc_finto("2027-12-31", "Analisi_31.12.2027_convalidati.pdf")}
+        s, t, p = SA.righe_da_documenti(validi, anni_presenti=[2025])
+        self.assertEqual([r["anno"] for r in s], [2026, 2027])
+        self.assertEqual(p, [])
+
+    def test_eccezione_autorizzata_a_mano(self):
+        validi = {"2027-12-31": doc_finto("2027-12-31", "Analisi_31.12.2027_convalidati.pdf")}
+        SA.ANNI_SALTATI_AUTORIZZATI.add(2026)
+        try:
+            s, _, p = SA.righe_da_documenti(validi, anni_presenti=[2025])
+        finally:
+            SA.ANNI_SALTATI_AUTORIZZATI.discard(2026)
+        self.assertEqual((len(s), p), (1, []))
+
+    def test_gli_anni_dei_file_reali_sono_continui(self):
+        anni = SA.anni_in_file(DATI / "serie_storica.csv")
+        self.assertEqual(anni, list(range(anni[0], anni[-1] + 1)))
+
+
+class TestScritturaSicura(unittest.TestCase):
+    def test_csv_senza_righe_mantiene_l_intestazione_del_file_pubblicato(self):
+        import aggiorna as AG
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            pubblicata, build = tmp / "docs", tmp / "build"
+            pubblicata.mkdir(); build.mkdir()
+            (pubblicata / "x.csv").write_text("a,b\r\n1,2\r\n", encoding="utf-8")
+            vecchio_out = AG.OUT
+            AG.OUT = pubblicata
+            try:
+                AG.scrivi_csv(build / "x.csv", [])
+                AG.scrivi_csv(build / "nuovo_senza_modello.csv", [])  # nessun modello: non crea nulla
+            finally:
+                AG.OUT = vecchio_out
+            self.assertEqual((build / "x.csv").read_text(encoding="utf-8").strip(), "a,b")
+            self.assertFalse((build / "nuovo_senza_modello.csv").exists())
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_pubblica_sostituisce_tutto_e_non_lascia_file_temporanei(self):
+        import aggiorna as AG
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            out, build = tmp / "out", tmp / "build"
+            out.mkdir(); build.mkdir()
+            (out / "a.csv").write_text("vecchio", encoding="utf-8")
+            (out / "tenere.csv").write_text("resta", encoding="utf-8")  # non costruito: non si tocca
+            (build / "a.csv").write_text("nuovo", encoding="utf-8")
+            (build / "b.csv").write_text("b", encoding="utf-8")
+            AG.pubblica(build, out)
+            self.assertEqual((out / "a.csv").read_text(encoding="utf-8"), "nuovo")
+            self.assertEqual((out / "b.csv").read_text(encoding="utf-8"), "b")
+            self.assertEqual((out / "tenere.csv").read_text(encoding="utf-8"), "resta")
+            self.assertEqual(sorted(f.name for f in out.iterdir()), ["a.csv", "b.csv", "tenere.csv"])
+        finally:
+            shutil.rmtree(tmp)
+
+
+class TestAvvisi(unittest.TestCase):
+    def test_il_31_agosto_ha_un_avviso_e_i_presenti_sono_inclusi(self):
+        import aggiorna as AG
+        if not (AG.PDF_DIR / "Analisi_Servizi_minorili_31.08.2026Gult.pdf").exists():
+            self.skipTest("pdf del 31 agosto 2026 non trovato")
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            date, esclusi, avvisi = AG.costruisci(tmp)
+        finally:
+            shutil.rmtree(tmp)
+        self.assertIn("2026-08-31", date)
+        self.assertEqual(esclusi, [])
+        self.assertEqual([(a["data_rif"], a["sezione"]) for a in avvisi], [("2026-08-31", "ingressi_naz")])
+
+
 class TestPagina(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

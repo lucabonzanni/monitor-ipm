@@ -9,6 +9,10 @@ on:
         description: "Scarica TUTTO l'archivio (da usare solo la prima volta)"
         type: boolean
         default: false
+      verifica:
+        description: "Riscarica anche i PDF già noti per cercare rettifiche del ministero"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,10 +42,15 @@ jobs:
         id: run
         continue-on-error: true
         run: |
+          # il lunedì (o se richiesto a mano) si riscaricano anche i PDF già noti, per accorgersi delle rettifiche
+          VERIFICA=""
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ inputs.verifica }}" = "true" ]; then
+            VERIFICA="--verifica-pdf"
+          fi
           if [ "${{ inputs.backfill }}" = "true" ]; then
-            python scripts/aggiorna.py --backfill
+            python scripts/aggiorna.py --backfill $VERIFICA
           else
-            python scripts/aggiorna.py
+            python scripts/aggiorna.py $VERIFICA
           fi
 
       - name: Salva le modifiche nel repository
@@ -59,5 +68,5 @@ jobs:
       - name: Segnala se qualcosa non ha funzionato
         if: steps.run.outcome == 'failure'
         run: |
-          echo "::error::Lo script ha segnalato un problema (sito non raggiungibile o PDF che non supera i controlli). Guarda il log del passo precedente."
+          echo "::error::Lo script ha segnalato qualcosa da guardare: sito non raggiungibile, PDF che non supera i controlli, una sezione esclusa (avviso nuovo) o una rettifica del ministero. Guarda il log del passo precedente."
           exit 1
